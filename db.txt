@@ -1,0 +1,147 @@
+CREATE DATABASE IF NOT EXISTS farmacia_db;
+USE farmacia_db;
+
+-- 1. tabla farmacia
+CREATE TABLE farmacia (
+    id_f INT AUTO_INCREMENT PRIMARY KEY,
+    dir_f VARCHAR(100),
+    cel_f VARCHAR(20),
+    email_f VARCHAR(100)
+);
+
+-- 2. tabla cliente
+CREATE TABLE cliente (
+    id_c INT AUTO_INCREMENT PRIMARY KEY,
+    nom_c VARCHAR(100),
+    dir_c VARCHAR(100),
+    cel_c VARCHAR(20),
+    email_c VARCHAR(100),
+    psw_c VARCHAR(100)
+);
+
+-- 3. tabla vendedor
+CREATE TABLE vendedor (
+    id_v INT AUTO_INCREMENT PRIMARY KEY,
+    id_f INT NOT NULL,
+    nom_v VARCHAR(100),
+    dir_v VARCHAR(100),
+    rol_v VARCHAR(50),
+    cel_v VARCHAR(20),
+    user_v VARCHAR(50),
+    psw_v VARCHAR(100),
+    FOREIGN KEY (id_f) REFERENCES farmacia(id_f)
+);
+
+-- 4. tabla productos (con campo para soft delete)
+CREATE TABLE productos (
+    id_p INT AUTO_INCREMENT PRIMARY KEY,
+    nom_p VARCHAR(100),
+    marca_p VARCHAR(50),
+    descripcion_p VARCHAR(255),
+    precio_p DECIMAL(10,2),
+    f_ven_p DATE,
+    receta_p BOOLEAN,
+    activo TINYINT(1) DEFAULT 1 -- 1 = Activo, 0 = Eliminado lógicamente
+);
+
+-- 5. tabla venta
+CREATE TABLE venta (
+    id_vent INT AUTO_INCREMENT PRIMARY KEY,
+    id_c INT NULL,
+    id_v INT,
+    fecha_vent DATETIME,
+    tipo_pago VARCHAR(50),
+    total DECIMAL(10,2),
+    FOREIGN KEY (id_c) REFERENCES cliente(id_c),
+    FOREIGN KEY (id_v) REFERENCES vendedor(id_v)
+);
+
+-- 6. tabla venta detalle
+CREATE TABLE venta_detalle (
+    id_vd INT AUTO_INCREMENT PRIMARY KEY,
+    id_vent INT,
+    id_p INT,
+    cantidad INT,
+    precio_ps DECIMAL(10,2),
+    FOREIGN KEY (id_vent) REFERENCES venta(id_vent),
+    FOREIGN KEY (id_p) REFERENCES productos(id_p)
+);
+
+-- 7. tabla intermedia
+CREATE TABLE farmacia_producto (
+    id_f INT,
+    id_p INT,
+    stock INT,
+    PRIMARY KEY (id_f, id_p),
+    FOREIGN KEY (id_f) REFERENCES farmacia(id_f),
+    FOREIGN KEY (id_p) REFERENCES productos(id_p)
+);
+
+-- farmacia
+INSERT INTO farmacia (dir_f, cel_f, email_f) VALUES
+('Av. Principal 123 - Lima', '999888777', 'farmacia.central@gmail.com');
+
+-- clientes
+INSERT INTO cliente (nom_c, dir_c, cel_c, email_c, psw_c) VALUES
+('Juan Perez', 'Lima', '900111111', 'juan@gmail.com', '123'),
+('Maria Lopez', 'Callao', '900222222', 'maria@gmail.com', '123'),
+('Carlos Ruiz', 'Surco', '900333333', 'carlos@gmail.com', '123'),
+('Ana Torres', 'Miraflores', '900444444', 'ana@gmail.com', '123'),
+('Luis Diaz', 'San Isidro', '900555555', 'luis@gmail.com', '123');
+
+-- vendedores
+INSERT INTO vendedor (id_f, nom_v, dir_v, rol_v, cel_v, user_v, psw_v) VALUES
+(1, 'Pedro Gomez', 'Lima', 'Cajero', '911111111', 'pedro', '123'),
+(1, 'Lucia Ramos', 'Callao', 'Supervisor', '922222222', 'lucia', '123'),
+(1, 'Jose Vargas', 'Surco', 'Cajero', '933333333', 'jose', '123'),
+(1, 'Sofia Leon', 'Miraflores', 'Cajero', '944444444', 'sofia', '123'),
+(1, 'Miguel Castro', 'San Isidro', 'Admin', '955555555', 'miguel', '123');
+
+-- productos
+INSERT INTO productos (nom_p, marca_p, precio_p, f_ven_p, receta_p, descripcion_p, activo) VALUES
+('Paracetamol', 'Genfar', 5.50, '2026-12-01', 0, 'Analgésico | Reduce fiebre y alivia dolor leve', 1),
+('Ibuprofeno', 'Bayer', 8.00, '2026-10-10', 0, 'Antiinflamatorio | Alivia dolor muscular e inflamación', 1),
+('Aspirina', 'Bayer', 6.00, '2026-09-15', 0, 'Analgésico | Reduce dolor y previene coágulos', 1),
+('Jarabe Tos', 'Vick', 15.00, '2025-11-20', 0, 'Antitusivo | Alivia la tos y congestión', 1),
+('Antigripal', 'Panadol', 12.50, '2026-01-01', 0, 'Antigripal | Combate síntomas de gripe y resfriado', 1),
+('Vitamina C', 'Redoxon', 10.00, '2027-05-05', 0, 'Suplemento | Refuerza el sistema inmunológico', 1),
+('Amoxicilina', 'MK', 18.00, '2025-08-15', 1, 'Antibiótico | Trata infecciones bacterianas', 1),
+('Azitromicina', 'Genfar', 22.00, '2025-09-01', 1, 'Antibiótico | Infecciones respiratorias y bacterianas', 1),
+('Clonazepam', 'Roche', 30.00, '2026-02-10', 1, 'Ansiolítico | Reduce ansiedad y ataques de pánico', 1),
+('Diazepam', 'Pfizer', 28.00, '2026-03-12', 1, 'Ansiolítico | Relajante muscular y sedante', 1),
+('Alcohol', 'Medic', 7.00, '2028-01-01', 0, 'Desinfectante | Limpia heridas y superficies', 1),
+('Agua Oxigenada', 'Medic', 6.50, '2028-01-01', 0, 'Antiséptico | Desinfecta heridas leves', 1);
+
+-- venta
+INSERT INTO venta (id_c, id_v, fecha_vent, tipo_pago, total) VALUES
+(1, 1, NOW(), 'efectivo', 11.00),
+(NULL, 2, NOW(), 'tarjeta', 8.00),
+(3, 3, NOW(), 'yape', 18.00),
+(NULL, 4, NOW(), 'plin', 15.00),
+(5, 5, NOW(), 'efectivo', 30.00);
+
+-- venta detalle
+INSERT INTO venta_detalle (id_vent, id_p, cantidad, precio_ps) VALUES
+(1, 1, 2, 5.50),
+(2, 2, 1, 8.00),
+(3, 7, 1, 18.00),
+(4, 4, 1, 15.00),
+(5, 9, 1, 30.00);
+
+-- farmacia producto
+INSERT INTO farmacia_producto (id_f, id_p, stock) VALUES
+(1, 1, 50),
+(1, 2, 40),
+(1, 3, 45),
+(1, 4, 30),
+(1, 5, 35),
+(1, 6, 50),
+(1, 7, 20),
+(1, 8, 25),
+(1, 9, 15),
+(1, 10, 20),
+(1, 11, 60),
+(1, 12, 55);
+ALTER TABLE farmacia ADD COLUMN activo TINYINT(1) DEFAULT 1;
+ALTER TABLE cliente ADD COLUMN activo TINYINT(1) DEFAULT 1;
+ALTER TABLE vendedor ADD COLUMN activo TINYINT(1) DEFAULT 1;
